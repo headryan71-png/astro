@@ -1,1 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astroru Store</title>
+<meta name="claude:search" content="App catalog for TV devices with a search box, category filters and listing cards that show publisher, version, price, checksum and official download and buy links. Includes Fire TV install help. Editable single-file store template like a small app directory.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header + search hero, category chips, 3-column listing cards (large targets for a TV remote), install help, footer.
+   EDIT HERE: restyle everything from these tokens. */
+:root {
+  --bg: #EEF2F4; --surface: #FFFFFF; --fg: #101820; --muted: #55636E; --line: #D5DDE2;
+  --accent: #0A7F6B; --accent-fg: #FFFFFF; --ok: #178A4B; --warn: #A15C00; --warn-bg: #FFF3DC;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1318; --surface: #141D24; --fg: #E7EEF2; --muted: #93A3AE; --line: #25323B;
+    --accent: #38C7AC; --accent-fg: #07140F; --ok: #4CC38A; --warn: #FFB74D; --warn-bg: #2B2112; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1318; --surface: #141D24; --fg: #E7EEF2; --muted: #93A3AE; --line: #25323B;
+  --accent: #38C7AC; --accent-fg: #07140F; --ok: #4CC38A; --warn: #FFB74D; --warn-bg: #2B2112; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5; padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: 0.005em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--font-mono); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 28px; text-transform: uppercase; text-decoration: none; letter-spacing: 0.02em; }
+.brand svg { width: 28px; height: 28px; }
+.brand em { font-style: normal; color: var(--accent); }
+nav.links { display: flex; gap: 22px; font-size: 15px; flex-wrap: wrap; }
+nav.links a { text-decoration: none; color: var(--muted); }
+nav.links a:hover { color: var(--fg); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 6px; font: 600 15px var(--font-body); text-decoration: none; background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); cursor: pointer; }
+.btn:hover { filter: brightness(1.07); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+
+.hero { padding-block: 28px 20px; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin-top: 12px; max-width: 14ch; }
+.hero p.lead { color: var(--muted); font-size: 18px; max-width: 52ch; margin: 16px 0 22px; }
+.search { display: flex; gap: 10px; max-width: 560px; }
+.search input { flex: 1; min-width: 0; font: 500 17px var(--font-body); padding: 13px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding-block: 18px 6px; }
+.chip { font: 600 15px var(--font-body); padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.count { margin: 10px 0 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-top { display: flex; gap: 14px; align-items: center; }
+.icon { width: 52px; height: 52px; border-radius: 12px; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font: 700 26px var(--font-display); flex: none; }
+.card h3 { font-size: 24px; overflow-wrap: anywhere; }
+.pub { font-size: 14px; color: var(--muted); }
+.tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag { font: 500 12px var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: var(--line); }
+.tag.ok { background: transparent; color: var(--ok); border: 1px solid var(--ok); }
+.tag.sample { background: var(--warn-bg); color: var(--warn); }
+.card p.desc { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+.meta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.meta dt { color: var(--muted); }
+.meta dd { margin: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12px; }
+.price { font: 700 24px var(--font-display); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.actions .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.empty { padding: 36px 0; color: var(--muted); }
+
+section.block { padding-block: 44px; border-top: 1px solid var(--line); margin-top: 44px; }
+section.block h2 { font-size: clamp(2rem, 5vw, 2.8rem); margin-top: 8px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.step { border-left: 3px solid var(--accent); padding-left: 14px; }
+.step h3 { font-size: 22px; margin: 4px 0 6px; }
+.step p { margin: 0; color: var(--muted); font-size: 15px; }
+.notice { margin-top: 22px; padding: 14px 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-block: 28px 44px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+footer p { margin: 0; max-width: 62ch; }
+
+@media (max-width: 860px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Astroru Store home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="var(--accent)"/><ellipse cx="16" cy="16" rx="13" ry="5.5" stroke="var(--fg)" stroke-width="2" transform="rotate(-25 16 16)"/><circle cx="27" cy="10" r="2.2" fill="var(--warn)"/></svg>
+      <span id="brandname">Astroru</span><em>Store</em>
+    </a>
+    <nav class="links"><a href="#apps">Apps</a><a href="#install">How to install</a><a href="#about">About</a></nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <span class="label">Apps for your TV</span>
+      <h1 id="headline">Find apps you can trust</h1>
+      <p class="lead" id="lead">Every app here comes from its publisher or an approved partner, with the version and checksum shown so you can check what you install.</p>
+      <div class="search"><input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></div>
+    </div>
+
+    <section id="apps">
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <div class="label count" id="count"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="block" id="install">
+      <span class="label">How to install</span>
+      <h2>Three steps on your Fire TV</h2>
+      <div class="steps">
+        <div class="step"><span class="label">Step 1</span><h3>Allow installs</h3><p>In Fire TV settings, allow Downloader (or this store's app) to install unknown apps. The menu name changes between Fire OS versions, so look under My Fire TV, then Developer options.</p></div>
+        <div class="step"><span class="label">Step 2</span><h3>Pick an app</h3><p>Choose a listing and press Get. It opens the publisher's official download.</p></div>
+        <div class="step"><span class="label">Step 3</span><h3>Confirm the install</h3><p>Check the version and checksum on the listing, then confirm on the Fire TV prompt.</p></div>
+      </div>
+    </section>
+
+    <section class="block" id="about">
+      <span class="label">About</span>
+      <h2>How listings work</h2>
+      <p class="notice"><strong>Sample data.</strong> The apps on this page are examples. Before listing a real app, fill in the publisher's name, official website and checksum, keep the permission in writing, and then set <span class="mono">verified: true</span> in the APPS list at the bottom of <span class="mono">index.html</span>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> <span id="foot-name">Astroru</span>. Apps and names belong to their publishers. Astroru is not affiliated with any publisher unless the listing says verified partner.</p>
+    <p><a id="contact" href="#top">Contact</a></p>
+  </footer>
+</div>
+
+<script>
+/* ================= EDIT THIS BLOCK =================
+   CONFIG: store name and text.
+   APPS: one entry per app. Fields:
+     name, publisher, category, version, desc
+     price        text shown on the card ("Free", "$4.99/mo")
+     getUrl       the publisher's OFFICIAL download page or file ("#" = not set)
+     buyUrl       checkout link from a payment provider ("" hides the Buy button)
+     sha256       checksum the publisher gave you ("" hides it)
+     verified     true ONLY after you have written permission from the publisher
+   Apps with verified: false show a "Sample listing" label. */
+var CONFIG = {
+  name: "Astroru",
+  contact: "hello@astroru.st",
+  headline: "Find apps you can trust",
+  lead: "Every app here comes from its publisher or an approved partner, with the version and checksum shown so you can check what you install."
+};
+
+var APPS = [
+  { name: "Sample VPN", publisher: "Example Publisher", category: "VPN", version: "2.4.1", price: "From $4.99/mo",
+    desc: "Private browsing and streaming protection for your TV. Replace this with the publisher's own description.",
+    getUrl: "#", buyUrl: "#", sha256: "", verified: false },
+  { name: "Sample Media Player", publisher: "Example Studio", category: "Media players", version: "5.1.0", price: "Free",
+    desc: "Plays your own videos and music from a USB drive or home network.",
+    getUrl: "#", buyUrl: "", sha256: "", verified: false },
+  { name: "Sample File Manager", publisher: "Example Tools", category: "Utilities", version: "1.9.3", price: "$2.99",
+    desc: "Browse and clean up storage on your Fire TV.",
+    getUrl: "#", buyUrl: "#", sha256: "", verified: false },
+  { name: "Sample Puzzle Game", publisher: "Example Games", category: "Games", version: "3.0.2", price: "Free",
+    desc: "A family game made for the TV remote.",
+    getUrl: "#", buyUrl: "", sha256: "", verified: false },
+  { name: "Sample Weather Display", publisher: "Example Labs", category: "Utilities", version: "1.2.0", price: "Free",
+    desc: "Big, clear forecasts on your TV screen.",
+    getUrl: "#", buyUrl: "", sha256: "", verified: false },
+  { name: "Sample Fitness Videos", publisher: "Example Wellness", category: "Media players", version: "4.0.0", price: "$5.99/mo",
+    desc: "Workout classes you can follow from the couch.",
+    getUrl: "#", buyUrl: "#", sha256: "", verified: false }
+];
+/* =================================================== */
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var cat = "All", term = "";
+  function isSet(u) { return u && u !== "#"; }
+
+  function link(url, text, cls) {
+    var a = h("a", cls, text);
+    if (isSet(url)) { a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    else { a.href = "#install"; a.title = "Link not set yet"; }
+    return a;
+  }
+
+  $("brandname").textContent = CONFIG.name; $("foot-name").textContent = CONFIG.name;
+  $("headline").textContent = CONFIG.headline; $("lead").textContent = CONFIG.lead;
+  $("contact").textContent = CONFIG.contact; $("contact").href = "mailto:" + CONFIG.contact;
+  $("year").textContent = new Date().getFullYear(); document.title = CONFIG.name + " Store";
+
+  var cats = ["All"]; APPS.forEach(function (a) { if (cats.indexOf(a.category) < 0) cats.push(a.category); });
+  cats.forEach(function (name) {
+    var b = h("button", "chip", name); b.type = "button"; b.setAttribute("aria-pressed", name === "All" ? "true" : "false");
+    b.addEventListener("click", function () {
+      cat = name;
+      Array.prototype.forEach.call($("chips").children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
+    $("chips").appendChild(b);
+  });
+  $("q").addEventListener("input", function (e) { term = e.target.value.toLowerCase().trim(); render(); });
+
+  function render() {
+    var list = APPS.filter(function (a) {
+      var okCat = cat === "All" || a.category === cat;
+      var hay = (a.name + " " + a.publisher + " " + a.category + " " + a.desc).toLowerCase();
+      return okCat && (!term || hay.indexOf(term) >= 0);
+    });
+    $("count").textContent = list.length + (list.length === 1 ? " app" : " apps");
+    var g = $("grid"); g.textContent = "";
+    if (!list.length) { g.appendChild(h("div", "empty", "No apps match your search.")); return; }
+    list.forEach(function (a) {
+      var c = h("article", "card");
+      var top = h("div", "card-top");
+      top.appendChild(h("div", "icon", a.name.replace(/^Sample\s+/, "").charAt(0).toUpperCase()));
+      var t = h("div"); t.appendChild(h("h3", null, a.name)); t.appendChild(h("div", "pub", "by " + a.publisher)); top.appendChild(t);
+      c.appendChild(top);
+      var tags = h("div", "tags");
+      tags.appendChild(h("span", "tag", a.category));
+      tags.appendChild(h("span", a.verified ? "tag ok" : "tag sample", a.verified ? "Verified partner" : "Sample listing"));
+      c.appendChild(tags);
+      c.appendChild(h("p", "desc", a.desc));
+      var dl = h("dl", "meta");
+      dl.appendChild(h("dt", null, "Version")); dl.appendChild(h("dd", null, a.version));
+      if (a.sha256) { dl.appendChild(h("dt", null, "SHA-256")); dl.appendChild(h("dd", null, a.sha256)); }
+      c.appendChild(dl);
+      var act = h("div", "actions");
+      act.appendChild(h("span", "price", a.price));
+      var btns = h("div", "btns");
+      btns.appendChild(link(a.getUrl, "Get", "btn"));
+      if (a.buyUrl) btns.appendChild(link(a.buyUrl, "Buy", "btn ghost"));
+      act.appendChild(btns); c.appendChild(act);
+      g.appendChild(c);
+    });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
