@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astroru Live</title>
+<meta name="claude:search" content="Live events guide listing what is on now and later today in sports, music and TV, with filters by category and links to the official broadcasters. Shows a live board, a schedule grouped by day, and a list of official sources. Editable single-file website template similar to a TV guide or sports scoreboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: scoreboard hero (headline + featured event), sticky-feel filter chips, day-grouped schedule rows, sources grid.
+   EDIT HERE: restyle everything from these tokens. */
+:root {
+  --bg: #EEF2F4;
+  --surface: #FFFFFF;
+  --fg: #101820;
+  --muted: #55636E;
+  --line: #D5DDE2;
+  --accent: #0A7F6B;
+  --accent-fg: #FFFFFF;
+  --live: #D92D20;
+  --live-bg: #FDECEA;
+  --font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1318; --surface: #141D24; --fg: #E7EEF2; --muted: #93A3AE; --line: #25323B;
+    --accent: #38C7AC; --accent-fg: #07140F; --live: #FF6A5C; --live-bg: #2E1714; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1318; --surface: #141D24; --fg: #E7EEF2; --muted: #93A3AE; --line: #25323B;
+  --accent: #38C7AC; --accent-fg: #07140F; --live: #FF6A5C; --live-bg: #2E1714; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+.wrap { max-width: 1040px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1; letter-spacing: 0.005em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 28px; text-transform: uppercase; text-decoration: none; letter-spacing: 0.02em; }
+.brand svg { width: 28px; height: 28px; }
+.brand em { font-style: normal; color: var(--accent); }
+nav.links { display: flex; gap: 22px; font-size: 15px; flex-wrap: wrap; }
+nav.links a { text-decoration: none; color: var(--muted); }
+nav.links a:hover { color: var(--fg); }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 15px; text-decoration: none; background: var(--accent); color: var(--accent-fg); border: 1px solid var(--accent); }
+.btn:hover { filter: brightness(1.07); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 32px 40px; }
+.hero h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin-top: 12px; }
+.hero p.lead { color: var(--muted); font-size: 18px; max-width: 44ch; margin: 18px 0 0; }
+.counts { display: flex; gap: 24px; margin-top: 22px; flex-wrap: wrap; }
+.counts div { display: flex; flex-direction: column; }
+.counts b { font-family: var(--font-display); font-size: 40px; line-height: 1; }
+.counts span { font-size: 13px; color: var(--muted); }
+
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px; min-width: 0; }
+.feature .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.feature h2 { font-size: clamp(2rem, 5vw, 3rem); margin: 18px 0 8px; }
+.feature .meta { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+.badge { display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; background: var(--line); color: var(--fg); }
+.badge.live { background: var(--live-bg); color: var(--live); }
+.badge.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--live); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .badge.live::before { animation: none; } }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding-block: 8px 20px; border-top: 1px solid var(--line); padding-top: 24px; }
+.chip { font: 600 14px var(--font-body); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.group-title { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 8px; }
+.group-title h3 { font-size: 26px; }
+.ev { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.ev .time { font-family: var(--font-mono); font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ev .time small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.ev.is-live .time { color: var(--live); }
+.ev .title { font-weight: 600; font-size: 18px; overflow-wrap: anywhere; }
+.ev .sub { color: var(--muted); font-size: 14px; }
+.empty { padding: 28px 0; color: var(--muted); border-top: 1px solid var(--line); }
+
+section.block { padding-block: 48px; border-top: 1px solid var(--line); margin-top: 40px; }
+section.block h2 { font-size: clamp(2rem, 5vw, 2.8rem); }
+section.block .sub { color: var(--muted); max-width: 58ch; margin: 10px 0 0; }
+.sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+.src { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; }
+.src:hover { border-color: var(--accent); }
+.src strong { font-size: 17px; }
+.src span { color: var(--muted); font-size: 14px; }
+.notice { margin-top: 24px; padding: 14px 16px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-block: 28px 44px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+footer p { margin: 0; max-width: 60ch; }
+
+@media (max-width: 800px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 16px 28px; }
+  .sources { grid-template-columns: minmax(0, 1fr); }
+  .ev { grid-template-columns: 76px minmax(0, 1fr); }
+  .ev .btn { grid-column: 2; justify-self: start; }
+}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Astroru Live home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="var(--accent)"/><ellipse cx="16" cy="16" rx="13" ry="5.5" stroke="var(--fg)" stroke-width="2" transform="rotate(-25 16 16)"/><circle cx="27" cy="10" r="2.2" fill="var(--live)"/></svg>
+      <span id="brandname">Astroru</span><em>Live</em>
+    </a>
+    <nav class="links">
+      <a href="#schedule">Schedule</a>
+      <a href="#sources">Where to watch</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <span class="label" id="tzline">Times in your local time</span>
+        <h1 id="headline">What's on, and where to watch it</h1>
+        <p class="lead" id="lead">A live guide to sports, music and TV. Every event links to the official broadcaster or stream, so you always land on a legal way to watch.</p>
+        <div class="counts">
+          <div><b id="n-live">0</b><span>live now</span></div>
+          <div><b id="n-today">0</b><span>later today</span></div>
+          <div><b id="n-total">0</b><span>coming up</span></div>
+        </div>
+      </div>
+      <div class="feature" id="feature" aria-live="polite"></div>
+    </div>
+
+    <section id="schedule">
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="block" id="sources">
+      <span class="label">Where to watch</span>
+      <h2>Official sources</h2>
+      <p class="sub">Each event above points to one of these rights-holders. Edit the list at the bottom of this file.</p>
+      <div class="sources" id="srcgrid"></div>
+    </section>
+
+    <section class="block" id="about">
+      <span class="label">About</span>
+      <h2>How this guide works</h2>
+      <p class="sub" id="aboutText">This site is a schedule. It doesn't host or copy any video. When you press Watch, you leave for the broadcaster's own page, where you may need a subscription or an account.</p>
+      <p class="notice"><strong>Sample data.</strong> The events on this page are examples so you can see the layout. Replace them with real events in the EVENTS list at the bottom of <span class="mono">index.html</span>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2026</span> <span id="foot-name">Astroru</span> · <span id="foot-domain">astroru.st</span>. Not affiliated with any league, team, broadcaster or artist listed. Names belong to their owners.</p>
+    <p><a id="contact" href="#top">Contact</a></p>
+  </footer>
+</div>
+
+<script>
+/* ================= EDIT THIS BLOCK =================
+   1) CONFIG: site name and text.
+   2) SOURCES: the official places people can watch.
+   3) EVENTS: the schedule.
+      start  = an ISO time like "2026-12-26T19:30:00-03:30"  (or a number of minutes from now, used by the samples)
+      dur    = length in minutes (how long it counts as live)
+      cat    = the filter group it appears under
+      where  = name shown on the Watch button
+      url    = the official page for that event ("#" means not set yet)
+   Past events hide on their own. */
+var CONFIG = {
+  name: "Astroru",
+  domain: "astroru.st",
+  contact: "hello@astroru.st",
+  headline: "What's on, and where to watch it",
+  lead: "A live guide to sports, music and TV. Every event links to the official broadcaster or stream, so you always land on a legal way to watch."
+};
+
+var SOURCES = [
+  { name: "Official league app", note: "Live games and replays from the league itself.", url: "#" },
+  { name: "Public broadcaster", note: "Free-to-air coverage and live streams.", url: "#" },
+  { name: "Rights-holder YouTube channel", note: "Free live streams from official channels.", url: "#" },
+  { name: "Sports streaming service", note: "Subscription coverage of major leagues.", url: "#" },
+  { name: "Music festival livestream", note: "Official festival and concert broadcasts.", url: "#" },
+  { name: "Network TV app", note: "Live TV and shows with a provider login.", url: "#" }
+];
+
+var EVENTS = [
+  { title: "Harbour City vs Northern United", league: "Premier Division", cat: "Football",   start: -35,  dur: 110, where: "Official league app", url: "#" },
+  { title: "Lakeshore Hawks vs Ridge Bears",  league: "Regular season",   cat: "Basketball", start: -50,  dur: 150, where: "Sports streaming service", url: "#" },
+  { title: "Evening Session: Indie Night",    league: "Festival stage 2", cat: "Music",      start: -10,  dur: 90,  where: "Music festival livestream", url: "#" },
+  { title: "Capital Wolves vs Bay Kings",     league: "Regular season",   cat: "Hockey",     start: 40,   dur: 160, where: "Sports streaming service", url: "#" },
+  { title: "Championship Night 14",           league: "Main card",        cat: "Combat",     start: 130,  dur: 240, where: "Public broadcaster", url: "#" },
+  { title: "The Late Show Live",              league: "Network special",  cat: "TV & shows", start: 200,  dur: 60,  where: "Network TV app", url: "#" },
+  { title: "Westport Rovers vs Eastgate FC",  league: "Cup quarter-final", cat: "Football",  start: 1500, dur: 110, where: "Rights-holder YouTube channel", url: "#" },
+  { title: "Grand Prix Qualifying",           league: "World series",     cat: "Motorsport", start: 1560, dur: 75,  where: "Public broadcaster", url: "#" },
+  { title: "Summer Sessions: Opening Act",    league: "Concert",          cat: "Music",      start: 2900, dur: 120, where: "Music festival livestream", url: "#" },
+  { title: "Prairie Bison vs Coastal Jets",   league: "Regular season",   cat: "Basketball", start: 3000, dur: 150, where: "Official league app", url: "#" }
+];
+/* =================================================== */
+
+(function () {
+  var BASE = Date.now(), MIN = 60000, filter = "All";
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function startOf(e) { return typeof e.start === "number" ? BASE + e.start * MIN : Date.parse(e.start); }
+  function endOf(e) { return startOf(e) + (e.dur || 120) * MIN; }
+  var timeFmt = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" });
+  var dayFmt = new Intl.DateTimeFormat([], { weekday: "long", month: "short", day: "numeric" });
+  function dayDiff(ms, now) {
+    var a = new Date(ms), b = new Date(now);
+    a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0);
+    return Math.round((a - b) / 86400000);
+  }
+  function rel(e, now) {
+    var s = startOf(e), m = Math.round((s - now) / MIN);
+    if (now >= s) return "Started " + Math.max(1, Math.round((now - s) / MIN)) + " min ago";
+    if (m < 60) return "in " + m + " min";
+    if (m < 1440) return "in " + Math.floor(m / 60) + "h " + (m % 60) + "m";
+    return "";
+  }
+  function link(e, cls) {
+    var a = h("a", cls, "Watch on " + e.where);
+    var ok = e.url && e.url !== "#";
+    a.href = ok ? e.url : "#sources";
+    if (ok) { a.target = "_blank"; a.rel = "noopener noreferrer"; } else { a.title = "Official link not set yet"; }
+    return a;
+  }
+
+  function applyConfig() {
+    $("brandname").textContent = CONFIG.name;
+    $("foot-name").textContent = CONFIG.name;
+    $("foot-domain").textContent = CONFIG.domain;
+    $("headline").textContent = CONFIG.headline;
+    $("lead").textContent = CONFIG.lead;
+    $("contact").textContent = CONFIG.contact;
+    $("contact").href = "mailto:" + CONFIG.contact;
+    $("year").textContent = new Date().getFullYear();
+    document.title = CONFIG.name + " Live";
+    var tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " "); } catch (x) {}
+    if (tz) $("tzline").textContent = "Times shown in " + tz;
+    var g = $("srcgrid");
+    SOURCES.forEach(function (s) {
+      var a = h("a", "src"); a.appendChild(h("strong", null, s.name)); a.appendChild(h("span", null, s.note));
+      var ok = s.url && s.url !== "#"; a.href = ok ? s.url : "#sources";
+      if (ok) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      g.appendChild(a);
+    });
+    var cats = ["All"]; EVENTS.forEach(function (e) { if (cats.indexOf(e.cat) < 0) cats.push(e.cat); });
+    var c = $("chips");
+    cats.forEach(function (name) {
+      var b = h("button", "chip", name); b.type = "button"; b.id = "chip-" + name.replace(/\W+/g, "-");
+      b.setAttribute("aria-pressed", name === "All" ? "true" : "false");
+      b.addEventListener("click", function () {
+        filter = name;
+        Array.prototype.forEach.call(c.children, function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        render();
+      });
+      c.appendChild(b);
+    });
+  }
+
+  function render() {
+    var now = Date.now();
+    var all = EVENTS.filter(function (e) { return endOf(e) > now; }).sort(function (a, b) { return startOf(a) - startOf(b); });
+    var live = all.filter(function (e) { return startOf(e) <= now; });
+    var todayLater = all.filter(function (e) { return startOf(e) > now && dayDiff(startOf(e), now) === 0; });
+    $("n-live").textContent = live.length; $("n-today").textContent = todayLater.length; $("n-total").textContent = all.length;
+
+    var f = $("feature"); f.textContent = "";
+    var top = live[0] || all[0];
+    if (top) {
+      var isLive = startOf(top) <= now;
+      var row = h("div", "row");
+      row.appendChild(h("span", "badge" + (isLive ? " live" : ""), isLive ? "Live now" : "Up next"));
+      row.appendChild(h("span", "label", top.cat));
+      f.appendChild(row);
+      f.appendChild(h("h2", null, top.title));
+      f.appendChild(h("div", "meta", top.league + " · " + timeFmt.format(startOf(top)) + " · " + rel(top, now)));
+      f.appendChild(link(top, "btn"));
+    } else { f.appendChild(h("p", null, "No events scheduled right now.")); }
+
+    var shown = all.filter(function (e) { return filter === "All" || e.cat === filter; });
+    var list = $("list"); list.textContent = "";
+    if (!shown.length) { list.appendChild(h("div", "empty", "Nothing scheduled in this category.")); return; }
+    var groups = [], idx = {};
+    shown.forEach(function (e) {
+      var s = startOf(e), key, name;
+      if (s <= now) { key = "live"; name = "Live now"; }
+      else { var d = dayDiff(s, now); key = "d" + d; name = d === 0 ? "Later today" : d === 1 ? "Tomorrow" : dayFmt.format(s); }
+      if (!(key in idx)) { idx[key] = groups.length; groups.push({ name: name, items: [] }); }
+      groups[idx[key]].items.push(e);
+    });
+    groups.forEach(function (g) {
+      var t = h("div", "group-title"); t.appendChild(h("h3", null, g.name)); t.appendChild(h("span", "label", g.items.length + (g.items.length === 1 ? " event" : " events")));
+      list.appendChild(t);
+      g.items.forEach(function (e) {
+        var isLive = startOf(e) <= now;
+        var r = h("div", "ev" + (isLive ? " is-live" : ""));
+        var tm = h("div", "time", timeFmt.format(startOf(e))); tm.appendChild(h("small", null, rel(e, now)));
+        var mid = h("div"); mid.appendChild(h("div", "title", e.title)); mid.appendChild(h("div", "sub", e.league + " · " + e.cat));
+        r.appendChild(tm); r.appendChild(mid); r.appendChild(link(e, "btn ghost"));
+        list.appendChild(r);
+      });
+    });
+  }
+
+  applyConfig();
+  render();
+  setInterval(render, 30000);
+})();
+</script>
+</body>
+</html>
